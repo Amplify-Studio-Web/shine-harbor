@@ -448,3 +448,22 @@ a{color:inherit;text-decoration:none;}
   .shine-home .footer__copy{width:100%;text-align:center;}
   .shine-home .footer__amplify{margin:0 auto;}
 }
+
+/* Intake-aligned service and trust details. */
+.proof-bar{background:#1c6768;color:#fff;}
+.proof-bar .wrap{min-height:74px;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,56px);padding-top:18px;padding-bottom:18px;flex-wrap:wrap;}
+.proof-bar span{font-weight:800;text-transform:uppercase;letter-spacing:.055em;font-size:clamp(14px,1.45vw,18px);}
+.proof-bar span+span{padding-left:clamp(18px,4vw,56px);border-left:1px solid rgba(255,255,255,.35);}
+.shine-home .service-intro{max-width:34ch;margin:18px auto 0;color:#c8e8e4;font-size:clamp(17px,1.7vw,22px);line-height:1.35;font-weight:500;}
+.shine-home .services-grid{grid-template-columns:repeat(4,1fr);max-width:1120px;}
+.shine-home .svc{aspect-ratio:1/1.08;}
+.shine-home .svc__label{font-size:clamp(19px,2.55vw,31px);}
+.services-cta{text-align:center;margin-top:clamp(30px,4vw,48px);}
+.shine-home .services-cta .btn-white{color:#123f45;}
+@media(max-width:920px){.shine-home .services-grid{grid-template-columns:repeat(2,1fr);max-width:630px;}}
+@media(max-width:760px){
+  .proof-bar .wrap{display:grid;gap:12px;justify-items:center;text-align:center;}
+  .proof-bar span+span{border-left:0;border-top:1px solid rgba(255,255,255,.35);padding:12px 0 0;}
+  .shine-home .services-grid{grid-template-columns:1fr;max-width:340px;}
+  .shine-home .svc{aspect-ratio:4/3;}
+}
