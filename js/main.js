@@ -1,4 +1,4 @@
-/* Rise Window Cleaning — homepage interactions */
+/* Shine Harbor — shared page interactions */
 (function () {
   "use strict";
 
@@ -12,14 +12,17 @@
   var panel = document.getElementById("navPanel");
 
   function onScroll() {
+    if (!nav) return;
     if (window.scrollY > 30) nav.classList.add("scrolled");
     else nav.classList.remove("scrolled");
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  if (nav) {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
 
   function closeMenu() {
-    nav.classList.remove("open");
+    if (nav) nav.classList.remove("open");
     document.body.style.overflow = "";
     if (burger) burger.setAttribute("aria-expanded", "false");
   }
@@ -38,6 +41,8 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeMenu();
   });
+
+  window.addEventListener("resize", function () { if (window.innerWidth > 900) closeMenu(); });
 
   // ---- Accordions (locations + FAQ): single-open per group ----
   document.querySelectorAll(".acc__head").forEach(function (head) {
@@ -59,41 +64,35 @@
     });
   });
 
-  // ---- Scroll reveal (visible-by-default; hide-then-reveal as enhancement) ----
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var items = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
-
-  if (!reduce) {
-    // Arm: hide everything, then reveal what's in view (animates) and let the
-    // rest reveal on scroll. Visible state is the CSS default, so anything that
-    // never gets toggled simply stays visible.
-    items.forEach(function (el) { el.classList.add("is-pre"); });
-
-    var reveal = function () {
-      var vh = window.innerHeight || document.documentElement.clientHeight;
-      items.forEach(function (el) {
-        if (!el.classList.contains("is-pre")) return;
-        var r = el.getBoundingClientRect();
-        if (r.top < vh * 0.9 && r.bottom > 0) el.classList.remove("is-pre");
+  // Observe visibility only: never capture wheel/touch input or move the page.
+  if (window.IntersectionObserver && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var fadeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('fade-pending');
+        fadeObserver.unobserve(entry.target);
       });
-    };
-    reveal();
-    window.addEventListener("scroll", reveal, { passive: true });
-    window.addEventListener("resize", reveal, { passive: true });
-
-    // Frozen-clock / no-paint safety: anything already in the viewport must be
-    // shown even if transitions can't progress. Snap it on instantly.
-    setTimeout(function () {
-      var vh = window.innerHeight || document.documentElement.clientHeight;
-      items.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.top < vh && r.bottom > 0 && el.classList.contains("is-pre")) {
-          el.style.transition = "none";
-          el.classList.remove("is-pre");
-          el.style.opacity = "1";
-          el.style.transform = "none";
-        }
+    }, { threshold: 0, rootMargin: '0px 0px -24px 0px' });
+    function prepareFades() {
+      // Animate individual content blocks, keeping large section backgrounds visible.
+      document.querySelectorAll('h1,h2,h3,h4,p,main img,main iframe,main article,main details,.svc,.page-grid>a,.location-services__grid>a,.service-process__grid>article,.hero__ctas,.page-btn,.foot-cta .btn,.footer__brand,.foot-col,.footer__bottom,.proof-bar').forEach(function (el) {
+        if (el.dataset.fadeReady || el.closest('.nav, .nav__panel')) return;
+        el.dataset.fadeReady = 'true';
+        el.classList.add('fade-item', 'fade-pending');
+        fadeObserver.observe(el);
       });
-    }, 1000);
+    }
+    prepareFades();
+    // Shared headers, footers and FAQs may be inserted after initial parsing.
+    new MutationObserver(function (records) {
+      if (records.some(function (record) { return record.addedNodes.length; })) prepareFades();
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('focusin', function (event) {
+      var el = event.target;
+      while (el && el !== document.body) {
+        el.classList.remove('fade-pending');
+        el = el.parentElement;
+      }
+    });
   }
 })();
